@@ -1,26 +1,971 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Data Scientist theme — analytics dashboard palette */
+  --background: #070b14;
+  --foreground: #e8f0fe;
+  --muted: #7b8ca8;
+  --muted-foreground: #5a6b85;
+  --border: #1a2332;
+  --border-subtle: #243044;
+
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-muted: rgba(56, 189, 248, 0.12);
+
+  --data-ml: #34d399;
+  --data-pipeline: #22d3ee;
+
+  --card: #0d1220;
+  --card-hover: #121a2e;
+  --surface: #050810;
+
+  --gradient-1: #38bdf8;
+  --gradient-2: #34d399;
+  --gradient-3: #22d3ee;
+
+  /* Insights / highlights — warm gold */
+  --gold: #d4a853;
+  --gold-light: #e8c068;
+  --gold-muted: rgba(212, 168, 83, 0.14);
+  --gold-border: rgba(212, 168, 83, 0.35);
+  --gold-text: #f5e6c8;
+
+  /* Deep gold — network lines & data connections */
+  --gold-deep: #b8860b;
+  --gold-line: #ca8a04;
+  --gold-line-muted: rgba(202, 138, 4, 0.35);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-muted: var(--accent-muted);
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-surface: var(--surface);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-gold-muted: var(--gold-muted);
+  --color-gold-border: var(--gold-border);
+  --color-gold-deep: var(--gold-deep);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Hero profile — circle + gold glow ring */
+.hero-photo-ring {
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--accent));
+  box-shadow:
+    0 0 32px color-mix(in srgb, var(--gold) 50%, transparent),
+    0 0 64px color-mix(in srgb, var(--accent) 18%, transparent);
+  animation: photo-glow-pulse 4s ease-in-out infinite;
+}
+
+/* About page — rounded portrait with gold border */
+.profile-photo-rounded {
+  border-radius: 1.25rem;
+  padding: 3px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--accent));
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 0 28px color-mix(in srgb, var(--gold) 35%, transparent);
+  transition: box-shadow 0.3s;
+}
+
+.profile-photo-rounded-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: calc(1.25rem - 3px);
+  background: var(--background);
+}
+
+.profile-photo-rounded-inner img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.profile-photo-rounded:hover {
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.4),
+    0 0 40px color-mix(in srgb, var(--gold) 50%, transparent);
+}
+
+.brand-logo-icon {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 45%, var(--accent) 100%);
+  box-shadow:
+    0 0 16px color-mix(in srgb, var(--gold) 35%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+@keyframes photo-glow-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 28px color-mix(in srgb, var(--gold) 42%, transparent),
+      0 0 56px color-mix(in srgb, var(--accent) 14%, transparent);
   }
+  50% {
+    box-shadow:
+      0 0 44px color-mix(in srgb, var(--gold) 58%, transparent),
+      0 0 72px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  overflow-x: clip;
+  max-width: 100vw;
+}
+
+::selection {
+  background: var(--accent-muted);
+  color: var(--foreground);
+}
+
+/* Skills page — logo tiles & bento cards */
+.skill-category-card {
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+.skill-category-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.skill-chip {
+  border: 1px solid transparent;
+}
+
+.skill-chip:hover {
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.skill-icon-box {
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 90%, transparent);
+}
+
+/* Reusable gradient text — change colors in :root only */
+.text-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--foreground) 0%,
+    var(--accent) 40%,
+    var(--gradient-3) 70%,
+    var(--foreground) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-x 4s ease infinite;
+}
+
+.text-shimmer-accent {
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--gradient-3) 50%,
+    var(--accent) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-x 4s ease infinite;
+}
+
+.border-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--accent),
+    var(--gradient-3),
+    var(--gradient-2),
+    var(--accent)
+  );
+  background-size: 200% auto;
+  animation: gradient-x 3s ease infinite;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -20px) scale(1.05);
+  }
+  66% {
+    transform: translate(-20px, 15px) scale(0.95);
+  }
+}
+
+@keyframes gradient-x {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 4px var(--accent);
+  }
+  50% {
+    opacity: 0.5;
+    box-shadow: 0 0 10px var(--accent);
+  }
+}
+
+@keyframes orb-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(20px, -30px);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.6s ease-out forwards;
+}
+
+.animate-gradient-x {
+  animation: gradient-x 4s ease infinite;
+}
+
+.animate-marquee {
+  animation: marquee 35s linear infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-gold {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 6px var(--gold);
+  }
+  50% {
+    opacity: 0.6;
+    box-shadow: 0 0 14px var(--gold-light);
+  }
+}
+
+.animate-pulse-gold {
+  animation: pulse-gold 2s ease-in-out infinite;
+}
+
+/* Warm gold tech marquee strip */
+.tech-marquee {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--gold) 6%, var(--surface)) 0%,
+    color-mix(in srgb, var(--gold) 10%, var(--background)) 50%,
+    color-mix(in srgb, var(--gold) 6%, var(--surface)) 100%
+  );
+  border-color: color-mix(in srgb, var(--gold) 25%, var(--border));
+}
+
+.tech-marquee-chip {
+  border-color: var(--gold-border);
+  background: color-mix(in srgb, var(--gold) 8%, var(--card));
+  color: var(--gold-text);
+  transition: all 0.25s ease;
+}
+
+.tech-marquee-chip:hover {
+  border-color: var(--gold-light);
+  background: var(--gold-muted);
+  color: var(--gold-light);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--gold) 25%, transparent);
+}
+
+.tech-marquee-dot {
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+}
+
+/* ── Data Scientist animated background ── */
+.site-bg {
+  isolation: isolate;
+}
+
+@keyframes data-grid-move {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 48px 48px;
+  }
+}
+
+@keyframes label-float {
+  0% {
+    transform: translateY(100vh) translateX(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.35;
+  }
+  92% {
+    opacity: 0.2;
+  }
+  100% {
+    transform: translateY(-20vh) translateX(20px);
+    opacity: 0;
+  }
+}
+
+@keyframes bar-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 0.45;
+  }
+}
+
+@keyframes data-glow-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translate(5%, -8%) scale(1.1);
+    opacity: 0.65;
+  }
+}
+
+@keyframes stream-flow {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.5;
+  }
+  80% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translateX(100vw);
+    opacity: 0;
+  }
+}
+
+.data-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--accent) 8%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--accent) 8%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 48px 48px;
+  animation: data-grid-move 25s linear infinite;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 50%, black 10%, transparent 80%);
+  -webkit-mask-image: radial-gradient(
+    ellipse 90% 70% at 50% 50%,
+    black 10%,
+    transparent 80%
+  );
+}
+
+.axis-lines {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 49.5%,
+      color-mix(in srgb, var(--data-ml) 18%, transparent) 50%,
+      transparent 50.5%
+    ),
+    linear-gradient(
+      transparent 49.5%,
+      color-mix(in srgb, var(--accent) 15%, transparent) 50%,
+      transparent 50.5%
+    );
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.data-labels-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.data-label {
+  position: absolute;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--gold-light) 70%, transparent);
+  animation: label-drift 14s ease-in-out infinite;
+  white-space: nowrap;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--gold) 40%, transparent);
+}
+
+@keyframes label-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-8px);
+    opacity: 0.55;
+  }
+}
+
+.chart-bars-layer {
+  position: absolute;
+  bottom: 8%;
+  right: 4%;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 90px;
+  opacity: 0.6;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.chart-bar {
+  width: 8px;
+  background: linear-gradient(to top, var(--gold-deep), var(--gold));
+  border-radius: 2px 2px 0 0;
+  transform-origin: bottom;
+  animation: bar-pulse 3s ease-in-out infinite;
+}
+
+.data-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  animation: data-glow-drift 20s ease-in-out infinite;
+}
+
+.data-glow-blue {
+  width: 45vw;
+  height: 45vw;
+  max-width: 550px;
+  top: -12%;
+  left: -8%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 28%, transparent),
+    transparent 70%
+  );
+}
+
+.data-glow-green {
+  width: 42vw;
+  height: 42vw;
+  max-width: 520px;
+  bottom: -18%;
+  right: -12%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--data-ml) 25%, transparent),
+    transparent 70%
+  );
+  animation-delay: -8s;
+}
+
+.data-glow-gold {
+  width: 38vw;
+  height: 38vw;
+  max-width: 480px;
+  top: 28%;
+  right: 5%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--gold) 22%, transparent),
+    transparent 70%
+  );
+  animation-delay: -4s;
+  animation-duration: 18s;
+}
+
+.data-stream {
+  position: absolute;
+  top: 40%;
+  left: 0;
+  width: 240px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold-deep),
+    var(--gold-light),
+    transparent
+  );
+  box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 50%, transparent);
+  animation: stream-flow 7s ease-in-out infinite;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.text-safe-zone {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 42% 38% at 50% 42%,
+    color-mix(in srgb, var(--background) 75%, transparent) 0%,
+    color-mix(in srgb, var(--background) 40%, transparent) 50%,
+    transparent 75%
+  );
+  pointer-events: none;
+}
+
+.grid-pattern {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 5%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.gradient-mesh {
+  position: relative;
+  overflow: hidden;
+}
+
+.gradient-mesh::before,
+.gradient-mesh::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: float 12s ease-in-out infinite;
+}
+
+.gradient-mesh::before {
+  width: 500px;
+  height: 500px;
+  top: -120px;
+  right: -80px;
+  background: radial-gradient(circle, var(--gradient-1) 0%, transparent 70%);
+}
+
+.gradient-mesh::after {
+  width: 400px;
+  height: 400px;
+  bottom: -100px;
+  left: -60px;
+  background: radial-gradient(circle, var(--gradient-3) 0%, transparent 70%);
+  animation-delay: -6s;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+  animation: orb-float 8s ease-in-out infinite;
+}
+
+.orb-1 {
+  width: 300px;
+  height: 300px;
+  top: 10%;
+  left: 5%;
+  background: color-mix(in srgb, var(--gradient-1) 18%, transparent);
+}
+
+.orb-2 {
+  width: 250px;
+  height: 250px;
+  top: 50%;
+  right: 8%;
+  background: color-mix(in srgb, var(--gradient-3) 14%, transparent);
+  animation-delay: -3s;
+  animation-duration: 10s;
+}
+
+.orb-3 {
+  width: 200px;
+  height: 200px;
+  bottom: 15%;
+  left: 40%;
+  background: color-mix(in srgb, var(--gradient-2) 12%, transparent);
+  animation-delay: -5s;
+  animation-duration: 12s;
+}
+
+.orb-gold {
+  width: 280px;
+  height: 280px;
+  top: 20%;
+  right: 15%;
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+  animation-delay: -7s;
+  animation-duration: 14s;
+}
+
+@keyframes grid-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-grid-pulse {
+  animation: grid-pulse 4s ease-in-out infinite;
+}
+
+/* Darkens center behind hero title — no color bleed on text */
+.hero-text-shield {
+  background: radial-gradient(
+    ellipse 50% 42% at 50% 45%,
+    color-mix(in srgb, var(--background) 55%, transparent) 0%,
+    color-mix(in srgb, var(--background) 25%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+/* Inner page hero band */
+.page-hero {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--card) 90%, transparent),
+    color-mix(in srgb, var(--surface) 70%, transparent)
+  );
+}
+
+.page-hero-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 20% 0%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 50% 50% at 90% 80%,
+      color-mix(in srgb, var(--gold) 10%, transparent),
+      transparent 50%
+    );
+}
+
+.stat-pill {
+  transition:
+    border-color 0.25s,
+    background 0.25s,
+    transform 0.25s;
+}
+
+.stat-pill:hover {
+  border-color: var(--border-subtle);
+  background: var(--card-hover);
+  transform: translateY(-2px);
+}
+
+/* Glow card — hover shimmer (home project cards) */
+.glow-card {
+  position: relative;
+}
+
+.glow-card .glow-card-shimmer {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.glow-card:hover .glow-card-shimmer {
+  opacity: 1;
+}
+
+.glow-card-shimmer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--accent),
+    var(--gradient-3),
+    var(--gold),
+    var(--accent)
+  );
+  background-size: 200% auto;
+  animation: gradient-x 3s ease infinite;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.glow-card-inner {
+  position: relative;
+  height: 100%;
+  border-radius: inherit;
+  border: 1px solid var(--border);
+  background: var(--card);
+  transition:
+    border-color 0.3s,
+    background 0.3s,
+    box-shadow 0.3s;
+}
+
+.glow-card:hover .glow-card-inner {
+  border-color: transparent;
+  background: var(--card-hover);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+/* Category accent strips on project cards */
+.card-strip-de {
+  background: linear-gradient(90deg, var(--accent), var(--data-pipeline));
+}
+.card-strip-ml {
+  background: linear-gradient(90deg, var(--data-ml), var(--accent));
+}
+.card-strip-bi {
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+}
+.card-strip-analytics {
+  background: linear-gradient(90deg, var(--gold-deep), var(--accent));
+}
+.card-strip-pypi {
+  background: linear-gradient(90deg, var(--gold), var(--data-ml));
+}
+
+/* Filter pills */
+.filter-pill {
+  border-radius: 9999px;
+  padding: 0.5rem 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.filter-pill-active {
+  background: var(--accent);
+  color: #0f172a;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.filter-pill-inactive {
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  color: var(--muted);
+}
+
+.filter-pill-inactive:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--foreground);
+}
+
+/* Form fields */
+.field-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  color: var(--foreground);
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.field-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-muted);
+}
+
+.field-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+/* Resume document — screen */
+.resume-document-premium {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--card) 100%, transparent),
+    color-mix(in srgb, var(--surface) 40%, transparent)
+  );
+}
+
+.resume-document-premium::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--gold), var(--accent), var(--data-ml));
+}
+
+/* Contact panel gradient */
+.contact-panel {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--card) 95%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 8%, var(--card)) 50%,
+    color-mix(in srgb, var(--gold) 6%, var(--card)) 100%
+  );
+}
+
+/* Timeline — experience */
+.timeline-node {
+  box-shadow:
+    0 0 0 4px var(--background),
+    0 0 16px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.timeline-travel-dot {
+  pointer-events: none;
+}
+
+.timeline-card-active .glow-card-inner {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--gold) 25%, transparent),
+    0 12px 48px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.timeline-card-active .glow-card-shimmer {
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-travel-dot {
+    display: none;
+  }
+}
+
+/* Resume print — hide chrome, show document only */
+@media print {
+  header,
+  footer,
+  .site-bg,
+  .resume-actions {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .resume-page {
+    padding: 0 !important;
+  }
+
+  .resume-document,
+  .resume-document-premium {
+    border: none !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111 !important;
+    padding: 1rem 1rem 1rem 1.25rem !important;
+  }
+
+  .resume-document-premium::before {
+    display: none;
+  }
+
+  .resume-document h1,
+  .resume-document h2,
+  .resume-document h3,
+  .resume-document p,
+  .resume-document li,
+  .resume-document a {
+    color: #111 !important;
+  }
+
+  .resume-document a {
+    text-decoration: underline;
+  }
 }

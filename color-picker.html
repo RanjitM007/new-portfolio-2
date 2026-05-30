@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Color Palette Picker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: #111;
+      color: #eee;
+      padding: 32px 20px 64px;
+      line-height: 1.5;
+    }
+
+    .page-header {
+      max-width: 1200px;
+      margin: 0 auto 40px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      color: #999;
+      font-size: 0.95rem;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .palette-card {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .palette-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .palette-card.selected {
+      border-color: #fff;
+    }
+
+    .palette-meta {
+      padding: 16px 18px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .palette-name {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .palette-inspire {
+      font-size: 0.78rem;
+      opacity: 0.65;
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge.current { background: #fff; color: #111; }
+    .badge.recommended { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); }
+
+    /* Mini portfolio preview inside each card */
+    .preview {
+      margin: 0 14px 14px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .preview-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .preview-nav-links {
+      display: flex;
+      gap: 10px;
+      font-size: 0.65rem;
+      font-weight: 500;
+      opacity: 0.7;
+    }
+
+    .preview-nav-links span.active { opacity: 1; font-weight: 600; }
+
+    .preview-hero {
+      padding: 28px 18px 24px;
+      text-align: center;
+    }
+
+    .preview-hero h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .preview-hero .role {
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .preview-hero .tagline {
+      font-size: 0.72rem;
+      opacity: 0.6;
+      margin-bottom: 16px;
+    }
+
+    .preview-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary, .btn-secondary {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: default;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid;
+    }
+
+    .preview-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 0 14px 14px;
+    }
+
+    .stat-box {
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid;
+    }
+
+    .stat-box .num {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .stat-box .lbl {
+      font-size: 0.58rem;
+      opacity: 0.55;
+      margin-top: 2px;
+    }
+
+    /* Color swatches row */
+    .swatches {
+      display: flex;
+      gap: 6px;
+      padding: 0 18px 16px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .swatch-color {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .swatch-label {
+      font-size: 0.58rem;
+      opacity: 0.5;
+    }
+
+    .swatch-hex {
+      font-size: 0.55rem;
+      font-family: monospace;
+      opacity: 0.4;
+    }
+
+    /* Selected info bar */
+    .selection-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #1a1a1a;
+      border-top: 1px solid #333;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      z-index: 10;
+    }
+
+    .selection-bar strong { color: #fff; }
+
+    .selection-bar code {
+      background: #2a2a2a;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+
+    .note {
+      max-width: 1200px;
+      margin: 32px auto 80px;
+      padding: 16px 20px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: #aaa;
+    }
+
+    .note strong { color: #ddd; }
+
+    .section-title {
+      max-width: 1200px;
+      margin: 48px auto 20px;
+      padding: 0 4px;
+    }
+
+    .section-title h2 { font-size: 1.35rem; margin-bottom: 6px; }
+    .section-title p { color: #999; font-size: 0.9rem; }
+
+    /* Hero split layout demo */
+    .hero-demo-wrap {
+      max-width: 1200px;
+      margin: 0 auto 24px;
+      padding: 0 4px;
+    }
+
+    .hero-demo {
+      background: #070b14;
+      border: 1px solid #1a2332;
+      border-radius: 16px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    @media (min-width: 768px) {
+      .hero-demo {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        gap: 40px;
+      }
+      .hero-demo .hero-text { flex: 1; text-align: left; }
+      .hero-demo .hero-photo-wrap { flex-shrink: 0; }
+      .mobile-order-note { display: none; }
+    }
+
+    .hero-demo .hero-text { text-align: center; max-width: 420px; }
+    .hero-demo h2 { font-size: 1.75rem; color: #e8f0fe; margin-bottom: 8px; }
+    .hero-demo .role { color: #38bdf8; font-size: 1rem; margin-bottom: 10px; }
+    .hero-demo .tagline { color: #7b8ca8; font-size: 0.9rem; margin-bottom: 18px; }
+    .hero-demo .demo-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    @media (min-width: 768px) { .hero-demo .demo-btns { justify-content: flex-start; } }
+
+    .demo-btn-p {
+      background: #38bdf8;
+      color: #070b14;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .demo-btn-s {
+      background: transparent;
+      color: #e8f0fe;
+      border: 1px solid #243044;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .mobile-order-note {
+      font-size: 0.75rem;
+      color: #ca8a04;
+      text-align: center;
+      width: 100%;
+      order: -1;
+    }
+
+    .photo-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      padding: 0 4px;
+    }
+
+    .photo-style-card {
+      background: #0d1220;
+      border: 2px solid #1a2332;
+      border-radius: 14px;
+      padding: 20px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s;
+      text-align: center;
+    }
+
+    .photo-style-card:hover { transform: translateY(-3px); }
+    .photo-style-card.selected { border-color: #d4a853; box-shadow: 0 0 24px rgba(212,168,83,0.2); }
+
+    .photo-style-card h3 { font-size: 0.95rem; margin-bottom: 4px; color: #e8f0fe; }
+    .photo-style-card p { font-size: 0.75rem; color: #7b8ca8; margin-bottom: 16px; }
+
+    .photo-frame {
+      width: 160px;
+      height: 160px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: #1a2332;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Frame variants */
+    .frame-circle { border-radius: 50%; border: 3px solid #38bdf8; }
+    .frame-rounded { border-radius: 20px; border: 2px solid #243044; }
+    .frame-glow {
+      border-radius: 50%;
+      border: 3px solid #d4a853;
+      box-shadow: 0 0 30px rgba(212,168,83,0.45), 0 0 60px rgba(56,189,248,0.15);
+    }
+
+    .path-box {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 20px 22px;
+      background: linear-gradient(135deg, #0d1220 0%, #121a2e 100%);
+      border: 1px solid #d4a853;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      color: #c8d4e8;
+    }
+
+    .path-box h3 { color: #e8c068; font-size: 1rem; margin-bottom: 12px; }
+    .path-box ol { margin-left: 20px; line-height: 1.9; }
+    .path-box code {
+      background: #070b14;
+      color: #38bdf8;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+    .path-box .tree {
+      font-family: monospace;
+      font-size: 0.8rem;
+      background: #070b14;
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-top: 12px;
+      line-height: 1.7;
+      color: #7dd3fc;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-header">
+    <h1>🎨 Portfolio Color & Hero Picker</h1>
+    <p>Neeche color palette + hero photo frame examples hain. Jo pasand aaye select karo aur chat mein bata dena.</p>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="section-title">
+    <h2>📐 Hero Layout — Text Left, Photo Right</h2>
+    <p>Desktop: left = naam & buttons, right = photo. Mobile: photo upar, text neeche (auto).</p>
+  </div>
+
+  <div class="hero-demo-wrap">
+    <div class="hero-demo" id="heroDemo">
+      <p class="mobile-order-note">📱 Mobile: Photo upar → Text neeche</p>
+      <div class="hero-text">
+        <h2>Ranjit Maity</h2>
+        <div class="role">Data Scientist</div>
+        <div class="tagline">Turning complex data into actionable insights at scale.</div>
+        <div class="demo-btns">
+          <button class="demo-btn-p" type="button">View My Work</button>
+          <button class="demo-btn-s" type="button">Download CV</button>
+        </div>
+      </div>
+      <div class="hero-photo-wrap">
+        <div class="photo-frame frame-glow" id="demoPhotoFrame">
+          <img src="./public/images/profile.svg" alt="Your photo preview" id="demoPhotoImg" onerror="this.style.display='none';this.parentElement.innerHTML+='<span style=color:#7b8ca8;font-size:12px>RM</span>'" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h2>🖼️ Photo Frame Style — ek choose karo</h2>
+    <p>Circular, rounded, ya glow wala gold border.</p>
+  </div>
+
+  <div class="photo-grid" id="photoGrid"></div>
+
+  <div class="path-box">
+    <h3>📁 Apni photo kahan rakhein? (Important)</h3>
+    <ol>
+      <li>Project folder kholo: <code>portfolio-cursor</code></li>
+      <li>Is path par jao: <code>public/images/</code></li>
+      <li>Apni photo copy karo naam se: <code>profile.jpg</code> (ya <code>profile.png</code>)</li>
+      <li>Recommended size: <strong>400×400</strong> ya <strong>500×500</strong> px — square photo best hai</li>
+      <li>Mujhe chat mein likh do: <em>"Photo add kar di"</em> — main hero mein laga dunga</li>
+    </ol>
+    <div class="tree">
+portfolio-cursor/<br>
+├── public/<br>
+│   └── images/<br>
+│       └── profile.jpg  ← YAHAN apni photo rakho<br>
+├── src/<br>
+└── color-picker.html
+    </div>
+    <p style="margin-top:14px;color:#8898aa;font-size:0.8rem;">
+      Website par URL hoga: <code>/images/profile.jpg</code> — Next.js <code>public</code> folder se auto serve hota hai.
+    </p>
+  </div>
+
+  <div class="note">
+    <strong>Kaise use karein:</strong> Color card + photo frame card par click karo → bottom bar mein selection dikhegi.
+    Mujhe likho: <em>"Option 2 color + Glow frame"</em> ya <em>"profile.jpg add kar di"</em>.
+  </div>
+
+  <div class="selection-bar" id="selectionBar">
+    👆 Koi palette select karo...
+  </div>
+
+  <script>
+    const palettes = [
+      {
+        id: 1,
+        name: "Linear Violet",
+        inspire: "Inspired by: Linear.app",
+        tag: "CURRENT",
+        tagClass: "current",
+        colors: {
+          bg: "#09090b",
+          fg: "#fafafa",
+          muted: "#a1a1aa",
+          border: "#27272a",
+          accent: "#a78bfa",
+          accentHover: "#c4b5fd",
+          card: "#18181b",
+          surface: "#0c0c0e",
+        },
+        desc: "Neutral black + soft purple. Clean, modern, premium feel.",
+      },
+      {
+        id: 2,
+        name: "Stripe Indigo",
+        inspire: "Inspired by: Stripe.com",
+        tag: "RECOMMENDED",
+        tagClass: "recommended",
+        colors: {
+          bg: "#0a0a0f",
+          fg: "#f6f9fc",
+          muted: "#8898aa",
+          border: "#1a1f36",
+          accent: "#635bff",
+          accentHover: "#7a73ff",
+          card: "#13132b",
+          surface: "#060612",
+        },
+        desc: "Deep navy + Stripe's signature indigo. Very corporate & trustworthy.",
+      },
+      {
+        id: 3,
+        name: "Palantir Steel",
+        inspire: "Inspired by: Palantir.com",
+        tag: "CORPORATE",
+        tagClass: "recommended",
+        colors: {
+          bg: "#0d1117",
+          fg: "#e6edf3",
+          muted: "#8b949e",
+          border: "#21262d",
+          accent: "#58a6ff",
+          accentHover: "#79b8ff",
+          card: "#161b22",
+          surface: "#010409",
+        },
+        desc: "GitHub/Palantir dark steel. Serious, enterprise, data-company vibe.",
+      },
+      {
+        id: 4,
+        name: "Emerald Pro",
+        inspire: "Inspired by: Vercel / Modern SaaS",
+        tag: "FRESH",
+        tagClass: "recommended",
+        colors: {
+          bg: "#0a0f0d",
+          fg: "#ecfdf5",
+          muted: "#86efac",
+          border: "#1a2e23",
+          accent: "#34d399",
+          accentHover: "#6ee7b7",
+          card: "#111916",
+          surface: "#060a08",
+        },
+        desc: "Dark green tint + emerald accent. Fresh, growth-oriented, tech-forward.",
+      },
+      {
+        id: 5,
+        name: "Warm Gold Executive",
+        inspire: "Inspired by: Bloomberg / Finance dashboards",
+        tag: "LUXURY",
+        tagClass: "recommended",
+        colors: {
+          bg: "#0c0b09",
+          fg: "#f5f0e8",
+          muted: "#a89f91",
+          border: "#2a2520",
+          accent: "#d4a853",
+          accentHover: "#e8c068",
+          card: "#161410",
+          surface: "#080706",
+        },
+        desc: "Warm charcoal + gold accent. Executive, premium, finance/corporate feel.",
+      },
+      {
+        id: 6,
+        name: "Electric Teal",
+        inspire: "Inspired by: Original brief (Palantir/Stripe mix)",
+        tag: "ORIGINAL",
+        tagClass: "recommended",
+        colors: {
+          bg: "#0f172a",
+          fg: "#f8fafc",
+          muted: "#94a3b8",
+          border: "#1e293b",
+          accent: "#0ea5e9",
+          accentHover: "#38bdf8",
+          card: "#1e293b",
+          surface: "#0b1220",
+        },
+        desc: "Blue slate + electric teal. Pehla wala palette — bold & energetic.",
+      },
+    ];
+
+    let selected = palettes[0];
+
+    const photoStyles = [
+      {
+        id: "circle",
+        name: "Circular",
+        desc: "Classic round headshot — LinkedIn style",
+        frameClass: "frame-circle",
+      },
+      {
+        id: "rounded",
+        name: "Rounded Square",
+        desc: "Modern soft corners — clean corporate",
+        frameClass: "frame-rounded",
+      },
+      {
+        id: "glow",
+        name: "Circle + Gold Glow",
+        desc: "Deep gold border + subtle glow — recommended",
+        frameClass: "frame-glow",
+        tag: "RECOMMENDED",
+      },
+    ];
+
+    let selectedPhoto = photoStyles[2];
+
+    function renderPhotoCards() {
+      document.getElementById("photoGrid").innerHTML = photoStyles
+        .map((s) => {
+          const sel = selectedPhoto.id === s.id;
+          return `
+          <div class="photo-style-card ${sel ? "selected" : ""}" data-photo="${s.id}">
+            ${s.tag ? `<span class="badge recommended" style="margin-bottom:10px;display:inline-block">${s.tag}</span>` : ""}
+            <h3>${s.name}</h3>
+            <p>${s.desc}</p>
+            <div class="photo-frame ${s.frameClass}">
+              <img src="./public/images/profile.svg" alt="Preview" />
+            </div>
+          </div>`;
+        })
+        .join("");
+    }
+
+    function applyPhotoFrame() {
+      const el = document.getElementById("demoPhotoFrame");
+      if (!el) return;
+      el.className = "photo-frame " + selectedPhoto.frameClass;
+    }
+
+    function renderCard(p) {
+      const c = p.colors;
+      const isSelected = selected.id === p.id;
+
+      return `
+        <div class="palette-card ${isSelected ? 'selected' : ''}" data-id="${p.id}" style="background:${c.surface}">
+          <div class="palette-meta" style="color:${c.fg}">
+            <div>
+              <div class="palette-name">Option ${p.id} — ${p.name}</div>
+              <div class="palette-inspire">${p.inspire}</div>
+            </div>
+            <span class="badge ${p.tagClass}">${p.tag}</span>
+          </div>
+
+          <div class="preview" style="background:${c.bg}">
+            <div class="preview-nav" style="color:${c.fg}; border-bottom:1px solid ${c.border}">
+              <span>Ranjit<span style="color:${c.accent}">.</span></span>
+              <div class="preview-nav-links" style="color:${c.muted}">
+                <span class="active" style="color:${c.accent}">Home</span>
+                <span>About</span>
+                <span>Projects</span>
+              </div>
+            </div>
+
+            <div class="preview-hero">
+              <h2 style="color:${c.fg}">Ranjit Maity</h2>
+              <div class="role" style="color:${c.accent}">Data Scientist</div>
+              <div class="tagline" style="color:${c.muted}">Turning complex data into actionable insights.</div>
+              <div class="preview-btns">
+                <button class="btn-primary" style="background:${c.accent}; color:${c.bg}">View My Work</button>
+                <button class="btn-secondary" style="color:${c.fg}; border-color:${c.border}">Download CV</button>
+              </div>
+            </div>
+
+            <div class="preview-stats">
+              ${[
+                ["40+", "Projects"],
+                ["7+", "Years"],
+                ["100+", "Datasets"],
+              ].map(([n, l]) => `
+                <div class="stat-box" style="background:${c.card}; border-color:${c.border}; color:${c.fg}">
+                  <div class="num" style="color:${c.accent}">${n}</div>
+                  <div class="lbl">${l}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <p style="padding:0 18px 10px; font-size:0.75rem; color:${c.muted}; opacity:0.8">${p.desc}</p>
+
+          <div class="swatches">
+            ${[
+              ["BG", c.bg],
+              ["Card", c.card],
+              ["Accent", c.accent],
+              ["Text", c.fg],
+              ["Muted", c.muted],
+              ["Border", c.border],
+            ].map(([label, hex]) => `
+              <div class="swatch">
+                <div class="swatch-color" style="background:${hex}"></div>
+                <span class="swatch-label" style="color:${c.muted}">${label}</span>
+                <span class="swatch-hex" style="color:${c.muted}">${hex}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      document.getElementById("grid").innerHTML = palettes.map(renderCard).join("");
+      renderPhotoCards();
+      applyPhotoFrame();
+      const c = selected.colors;
+      document.getElementById("selectionBar").innerHTML = `
+        ✅ Color: <strong>Option ${selected.id} — ${selected.name}</strong>
+        &nbsp;|&nbsp; Photo: <strong>${selectedPhoto.name}</strong>
+        &nbsp;|&nbsp; Accent: <code>${c.accent}</code>
+        &nbsp;|&nbsp; Photo path: <code>public/images/profile.jpg</code>
+      `;
+    }
+
+    document.getElementById("grid").addEventListener("click", (e) => {
+      const card = e.target.closest(".palette-card");
+      if (!card) return;
+      selected = palettes.find(p => p.id === +card.dataset.id);
+      render();
+    });
+
+    document.getElementById("photoGrid").addEventListener("click", (e) => {
+      const card = e.target.closest(".photo-style-card");
+      if (!card) return;
+      selectedPhoto = photoStyles.find((s) => s.id === card.dataset.photo);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
